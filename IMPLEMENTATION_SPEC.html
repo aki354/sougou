@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>IMPLEMENTATION_SPEC.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="%E5%AD%90%E4%BE%9B%E5%90%91%E3%81%91%E3%83%9C%E3%83%BC%E3%83%89%E3%82%B2%E3%83%BC%E3%83%A0%E7%B5%B1%E5%90%88%E3%82%A2%E3%83%97%E3%83%AA---%E5%AE%9F%E8%A3%85%E4%BB%95%E6%A7%98%E6%9B%B8">子供向けボードゲーム統合アプリ - 実装仕様書</h1>
+<p><strong>作成日:</strong> 2026年2月14日<br>
+<strong>バージョン:</strong> 1.0<br>
+<strong>対応ゲーム:</strong> オセロ、チェス、将棋、バックギャモン</p>
+<hr>
+<h2 id="%F0%9F%93%91-%E7%9B%AE%E6%AC%A1">📑 目次</h2>
+<ol>
+<li><a href="#%E3%83%97%E3%83%AD%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E6%A7%8B%E6%88%90">プロジェクト構成</a></li>
+<li><a href="#%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E5%85%A8%E4%BD%93%E5%9B%B3">アーキテクチャ全体図</a></li>
+<li><a href="#%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%97%E3%83%95%E3%83%AD%E3%83%BC">ファイル呼び出しフロー</a></li>
+<li><a href="#%E3%82%AF%E3%83%A9%E3%82%B9%E8%A8%AD%E8%A8%88%E3%81%A8%E8%B2%AC%E5%8B%99">クラス設計と責務</a></li>
+<li><a href="#%E5%85%B1%E9%80%9A%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%95%E3%82%A7%E3%83%BC%E3%82%B9">共通インターフェース</a></li>
+<li><a href="#%E3%82%B2%E3%83%BC%E3%83%A0%E3%83%AD%E3%82%B8%E3%83%83%E3%82%AF%E5%B1%A4">ゲームロジック層</a></li>
+<li><a href="#%E7%8A%B6%E6%85%8B%E7%AE%A1%E7%90%86">状態管理</a></li>
+<li><a href="#ui%E5%B1%A4">UI層</a></li>
+<li><a href="#%E4%BB%8A%E5%BE%8C%E3%81%AE%E5%AE%9F%E8%A3%85%E4%BA%88%E5%AE%9A">今後の実装予定</a></li>
+</ol>
+<hr>
+<h2 id="%E3%83%97%E3%83%AD%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E6%A7%8B%E6%88%90">プロジェクト構成</h2>
+<pre class="hljs"><code><div>lib/
+├─ main.dart                   # アプリケーションエントリーポイント
+├─ core/
+│  ├─ theme.dart              # UIテーマ定義（子供向けスタイル）
+│  └─ responsive.dart         # 画面サイズ対応ユーティリティ
+├─ shared/
+│  ├─ game_engine.dart        # GameEngine抽象クラス、GameResult定義
+│  ├─ board.dart              # Board抽象クラス
+│  ├─ move.dart               # Move クラス（駒の移動情報）
+│  └─ piece.dart              # Piece クラス、PlayerColor列挙型
+├─ games/
+│  ├─ othello/
+│  │  ├─ engine.dart          # OthelloEngine、OthelloBoard実装
+│  │  ├─ cpu.dart             # CPU思考エンジン（Easy/Normal/Hard）
+│  │  ├─ controller.dart      # オセロゲーム画面コントローラー
+│  │  └─ widgets.dart         # オセロ専用UI部品（今後実装）
+│  ├─ chess/
+│  │  ├─ engine.dart          # ChessEngine、ChessBoard実装（今後）
+│  │  ├─ cpu.dart             # CPU思考エンジン（今後）
+│  │  ├─ controller.dart      # チェスゲーム画面コントローラー
+│  │  └─ widgets.dart         # チェス専用UI部品（今後）
+│  ├─ shogi/
+│  │  ├─ engine.dart          # ShogiEngine、ShogiBoard実装（今後）
+│  │  ├─ cpu.dart             # CPU思考エンジン（今後）
+│  │  ├─ controller.dart      # 将棋ゲーム画面コントローラー
+│  │  └─ widgets.dart         # 将棋専用UI部品（今後）
+│  └─ backgammon/
+│     ├─ engine.dart          # BackgammonEngine実装（今後）
+│     ├─ cpu.dart             # CPU思考エンジン（今後）
+│     ├─ controller.dart      # バックギャモン画面コントローラー
+│     └─ widgets.dart         # バックギャモン専用UI部品（今後）
+└─ state/
+   ├─ game_state.dart         # ゲーム状態管理（Provider用）
+   └─ settings.dart           # アプリ設定管理（CPU強さなど）
+</div></code></pre>
+<hr>
+<h2 id="%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E5%85%A8%E4%BD%93%E5%9B%B3">アーキテクチャ全体図</h2>
+<h3 id="%E3%83%AC%E3%82%A4%E3%83%A4%E3%83%BC%E6%A7%8B%E6%88%90">レイヤー構成</h3>
+<pre class="hljs"><code><div>┌───────────────────────────────────────────────────┐
+│          Presentation層（UI）                      │
+│  - main.dart (HomeScreen)                        │
+│  - games/*/controller.dart (ゲーム画面)           │
+│  - games/*/widgets.dart (UI部品)                  │
+└──────────────────┬────────────────────────────────┘
+                   │ Provider/ChangeNotifier
+                   ▼
+┌───────────────────────────────────────────────────┐
+│          Domain層（ビジネスロジック）                │
+│  - shared/game_engine.dart (抽象インターフェース)   │
+│  - games/*/engine.dart (各ゲームエンジン)          │
+│  - games/*/cpu.dart (CPU思考エンジン)              │
+└──────────────────┬────────────────────────────────┘
+                   │
+                   ▼
+┌───────────────────────────────────────────────────┐
+│          Data層（データ管理）                      │
+│  - shared/board.dart (盤面管理)                   │
+│  - shared/move.dart (移動情報)                    │
+│  - shared/piece.dart (駒情報)                     │
+│  - state/game_state.dart (ゲーム状態)             │
+└───────────────────────────────────────────────────┘
+</div></code></pre>
+<hr>
+<h2 id="%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%97%E3%83%95%E3%83%AD%E3%83%BC">ファイル呼び出しフロー</h2>
+<h3 id="1-%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%B5%B7%E5%8B%95%E3%83%95%E3%83%AD%E3%83%BC">1. アプリケーション起動フロー</h3>
+<pre class="hljs"><code><div>main()
+  ↓
+runApp(BoardGameApp())
+  ↓
+BoardGameApp.build()
+  ├─ theme: appTheme（core/theme.dart）を適用
+  │
+  └─ home: HomeScreen()
+        │
+        └─ MaterialApp（全体ルート）
+</div></code></pre>
+<p><strong>説明:</strong></p>
+<ul>
+<li><code>main.dart</code> の <code>main()</code> 関数がアプリケーションのエントリーポイント</li>
+<li><code>BoardGameApp</code> ウィジェットが <code>MaterialApp</code> でアプリケーションをラップ</li>
+<li><code>appTheme</code>（<code>core/theme.dart</code> で定義）が全体のテーマを統一</li>
+<li><code>HomeScreen</code> がゲーム選択画面（初期表示）</li>
+</ul>
+<hr>
+<h3 id="2-%E3%82%B2%E3%83%BC%E3%83%A0%E9%81%B8%E6%8A%9E%E3%81%8B%E3%82%89%E9%96%8B%E5%A7%8B%E3%83%95%E3%83%AD%E3%83%BC">2. ゲーム選択から開始フロー</h3>
+<pre class="hljs"><code><div>HomeScreen（ゲーム選択画面）
+  ↓
+ElevatedButton(onPressed)
+  ├─ 'オセロ' ボタン → OthelloController()
+  ├─ 'チェス' ボタン → ChessController()
+  ├─ '将棋' ボタン → ShogiController()
+  └─ 'バックギャモン' ボタン → BackgammonController()
+        ↓
+   Navigator.push()で子画面へ遷移
+</div></code></pre>
+<p><strong>各ゲーム遷移先:</strong></p>
+<table>
+<thead>
+<tr>
+<th>ボタン</th>
+<th>遷移先ファイル</th>
+<th>クラス</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>オセロ</td>
+<td><code>games/othello/controller.dart</code></td>
+<td><code>OthelloController</code></td>
+</tr>
+<tr>
+<td>チェス</td>
+<td><code>games/chess/controller.dart</code></td>
+<td><code>ChessController</code></td>
+</tr>
+<tr>
+<td>将棋</td>
+<td><code>games/shogi/controller.dart</code></td>
+<td><code>ShogiController</code></td>
+</tr>
+<tr>
+<td>バックギャモン</td>
+<td><code>games/backgammon/controller.dart</code></td>
+<td><code>BackgammonController</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="3-%E3%82%B2%E3%83%BC%E3%83%A0%E7%94%BB%E9%9D%A2-%E3%83%AD%E3%82%B8%E3%83%83%E3%82%AF%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%97%E3%83%95%E3%83%AD%E3%83%BC%E3%82%AA%E3%82%BB%E3%83%AD%E3%81%AE%E4%BE%8B">3. ゲーム画面-ロジック呼び出しフロー（オセロの例）</h3>
+<pre class="hljs"><code><div>OthelloController（UI層）
+  │
+  ├─ GameState（状態管理）
+  │   ├─ board: Board型
+  │   ├─ currentTurn: PlayerColor
+  │   ├─ history: List&lt;Move&gt;
+  │   └─ gameOver: bool
+  │
+  └─ OthelloEngine（ロジック層）
+        │
+        ├─ initialize() メソッド
+        │  └─ OthelloBoard 作成 → _setupInitialBoard()
+        │     └─ 8x8盤面初期化、駒配置
+        │
+        ├─ getValidMoves() メソッド
+        │  └─ 現在の盤面状態から合法手リストを返す
+        │
+        ├─ makeMove(Move move) メソッド
+        │  ├─ move情報から盤面更新
+        │  ├─ GameState.makeMove()を呼び出し
+        │  └─ ターン切り替え
+        │
+        ├─ getCurrentPlayer() メソッド
+        │  └─ 現在のプレイヤー（black/white）を返す
+        │
+        └─ getResult() メソッド
+           └─ GameResult（勝敗判定）を返す
+</div></code></pre>
+<hr>
+<h2 id="%E3%82%AF%E3%83%A9%E3%82%B9%E8%A8%AD%E8%A8%88%E3%81%A8%E8%B2%AC%E5%8B%99">クラス設計と責務</h2>
+<h3 id="1-corethemedart">1. core/theme.dart</h3>
+<p><strong>ファイル:</strong> <a href="lib/core/theme.dart">lib/core/theme.dart</a></p>
+<pre class="hljs"><code><div><span class="hljs-keyword">final</span> ThemeData appTheme = ThemeData(...)
+</div></code></pre>
+<p><strong>責務:</strong></p>
+<ul>
+<li>アプリ全体のビジュアルスタイルを定義</li>
+<li>子供向けUIに適したサイズ・色を統一</li>
+</ul>
+<p><strong>プロパティ:</strong></p>
+<ul>
+<li><code>primarySwatch: Colors.blue</code> - 主色</li>
+<li><code>bodyLarge: TextStyle(fontSize: 24)</code> - 大型テキスト</li>
+<li><code>elevatedButtonTheme.minimumSize: Size(200, 60)</code> - ボタン最小サイズ</li>
+<li><code>textStyle: fontSize: 24</code> - ボタンテキストサイズ</li>
+</ul>
+<p><strong>使用場所:</strong></p>
+<ul>
+<li><code>main.dart</code> の <code>MaterialApp.theme</code> に設定</li>
+</ul>
+<hr>
+<h3 id="2-sharedpiecedart">2. shared/piece.dart</h3>
+<p><strong>ファイル:</strong> <a href="lib/shared/piece.dart">lib/shared/piece.dart</a></p>
+<pre class="hljs"><code><div><span class="hljs-keyword">enum</span> PlayerColor { black, white, red, blue }
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Piece</span> </span>{
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> type;
+  <span class="hljs-keyword">final</span> PlayerColor color;
+  Piece(<span class="hljs-keyword">this</span>.type, <span class="hljs-keyword">this</span>.color);
+}
+</div></code></pre>
+<p><strong>責務:</strong></p>
+<ul>
+<li>駒の種別と色を統一管理</li>
+<li>全ゲーム共通の駒データ構造</li>
+</ul>
+<p><strong>PlayerColor列挙型:</strong></p>
+<ul>
+<li><code>black</code> - 黒（先手・オセロ黒・チェス黒駒など）</li>
+<li><code>white</code> - 白（後手・オセロ白・チェス白駒など）</li>
+<li><code>red</code> - 赤（将棋用）</li>
+<li><code>blue</code> - 青（バックギャモン用）</li>
+</ul>
+<p><strong>Pieceクラス:</strong></p>
+<ul>
+<li><code>type: String</code> - 駒の種類（例：&quot;disc&quot;=オセロの駒、&quot;pawn&quot;=チェスのポーン）</li>
+<li><code>color: PlayerColor</code> - 駒の色</li>
+<li><code>@override toString()</code> - デバッグ出力</li>
+</ul>
+<p><strong>使用箇所:</strong></p>
+<ul>
+<li><code>games/*/engine.dart</code> で駒を生成・配置</li>
+<li><code>shared/board.dart</code> で盤面管理</li>
+<li><code>shared/move.dart</code> で移動対象の駒</li>
+</ul>
+<hr>
+<h3 id="3-sharedmovedart">3. shared/move.dart</h3>
+<p><strong>ファイル:</strong> <a href="lib/shared/move.dart">lib/shared/move.dart</a></p>
+<pre class="hljs"><code><div><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Move</span> </span>{
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">int</span> fromX;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">int</span> fromY;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">int</span> toX;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">int</span> toY;
+  <span class="hljs-keyword">final</span> Piece? piece;
+  
+  Move({required <span class="hljs-keyword">this</span>.fromX, ...});
+}
+</div></code></pre>
+<p><strong>責務:</strong></p>
+<ul>
+<li>駒の移動情報を統一フォーマットで管理</li>
+</ul>
+<p><strong>プロパティ:</strong></p>
+<ul>
+<li><code>fromX, fromY</code> - 移動元座標（0-7など）</li>
+<li><code>toX, toY</code> - 移動先座標</li>
+<li><code>piece</code> - 移動する駒情報（オセロはnull、チェスは駒指定）</li>
+</ul>
+<p><strong>使用箇所:</strong></p>
+<ul>
+<li><code>games/*/engine.dart</code> の <code>makeMove(Move move)</code> で盤面更新</li>
+<li>タッチ検出時に Move インスタンス生成</li>
+<li>履歴管理（<code>state/game_state.dart</code>）に保存</li>
+</ul>
+<hr>
+<h3 id="4-sharedboarddart">4. shared/board.dart</h3>
+<p><strong>ファイル:</strong> <a href="lib/shared/board.dart">lib/shared/board.dart</a></p>
+<pre class="hljs"><code><div><span class="hljs-keyword">abstract</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Board</span> </span>{
+  late <span class="hljs-built_in">List</span>&lt;<span class="hljs-built_in">List</span>&lt;Piece?&gt;&gt; cells;
+  <span class="hljs-built_in">int</span> <span class="hljs-keyword">get</span> size;
+}
+</div></code></pre>
+<p><strong>責務:</strong></p>
+<ul>
+<li>盤面レイアウト管理の抽象インターフェース</li>
+</ul>
+<p><strong>プロパティ:</strong></p>
+<ul>
+<li><code>cells: List&lt;List&lt;Piece?&gt;&gt;</code> - 2D配列（盤面の駒配置）</li>
+<li><code>size: int</code> - 盤面サイズ（オセロ:8, チェス:8, 将棋:9, バックギャモン:24等）</li>
+</ul>
+<p><strong>実装（ゲーム別）:</strong></p>
+<table>
+<thead>
+<tr>
+<th>ゲーム</th>
+<th>ファイル</th>
+<th>クラス</th>
+<th>size値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>オセロ</td>
+<td>games/othello/engine.dart</td>
+<td>OthelloBoard</td>
+<td>8</td>
+</tr>
+<tr>
+<td>チェス</td>
+<td>games/chess/engine.dart（未実装）</td>
+<td>ChessBoard</td>
+<td>8</td>
+</tr>
+<tr>
+<td>将棋</td>
+<td>games/shogi/engine.dart（未実装）</td>
+<td>ShogiBoard</td>
+<td>9</td>
+</tr>
+<tr>
+<td>バックギャモン</td>
+<td>games/backgammon/engine.dart（未実装）</td>
+<td>BackgammonBoard</td>
+<td>24</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="5-sharedgameenginedart">5. shared/game_engine.dart</h3>
+<p><strong>ファイル:</strong> <a href="lib/shared/game_engine.dart">lib/shared/game_engine.dart</a></p>
+<p><strong>GameResult クラス:</strong></p>
+<pre class="hljs"><code><div><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">GameResult</span> </span>{
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">bool</span> isWin;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span>? winner;
+  GameResult({<span class="hljs-keyword">this</span>.isWin = <span class="hljs-keyword">false</span>, <span class="hljs-keyword">this</span>.winner});
+}
+</div></code></pre>
+<p><strong>責務:</strong> ゲーム終了結果を保持</p>
+<p><strong>プロパティ:</strong></p>
+<ul>
+<li><code>isWin: bool</code> - ゲーム終了フラグ</li>
+<li><code>winner: String?</code> - 勝者名（black/white/draw等）</li>
+</ul>
+<hr>
+<p><strong>GameEngine 抽象クラス:</strong></p>
+<pre class="hljs"><code><div><span class="hljs-keyword">abstract</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">GameEngine</span> </span>{
+  <span class="hljs-keyword">void</span> initialize();
+  <span class="hljs-built_in">List</span>&lt;Move&gt; getValidMoves();
+  <span class="hljs-keyword">void</span> makeMove(Move move);
+  <span class="hljs-built_in">bool</span> isGameOver();
+  PlayerColor getCurrentPlayer();
+  GameResult getResult();
+  Board getBoard();
+}
+</div></code></pre>
+<p><strong>責務:</strong></p>
+<ul>
+<li>ゲームロジックの共通インターフェース定義</li>
+<li>すべてのゲーム（オセロ・チェス・将棋・バックギャモン）が実装</li>
+</ul>
+<p><strong>メソッド仕様:</strong></p>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>戻り値</th>
+<th>説明</th>
+<th>使用箇所</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>initialize()</code></td>
+<td>void</td>
+<td>ゲーム初期化・盤面セットアップ</td>
+<td>OthelloController等で初回呼び出し</td>
+</tr>
+<tr>
+<td><code>getValidMoves()</code></td>
+<td>List&lt;Move&gt;</td>
+<td>現在の合法手リストを取得</td>
+<td>UI層で選択可能手を表示</td>
+</tr>
+<tr>
+<td><code>makeMove(Move)</code></td>
+<td>void</td>
+<td>駒を移動、ターン切り替え</td>
+<td>プレイヤー/CPU行動後に呼び出し</td>
+</tr>
+<tr>
+<td><code>isGameOver()</code></td>
+<td>bool</td>
+<td>ゲーム終了判定</td>
+<td>ゲーム終了画面判定</td>
+</tr>
+<tr>
+<td><code>getCurrentPlayer()</code></td>
+<td>PlayerColor</td>
+<td>現在のターンプレイヤー取得</td>
+<td>UI層でターン表示</td>
+</tr>
+<tr>
+<td><code>getResult()</code></td>
+<td>GameResult</td>
+<td>勝敗結果取得</td>
+<td>ゲーム終了時に勝者表示</td>
+</tr>
+<tr>
+<td><code>getBoard()</code></td>
+<td>Board</td>
+<td>盤面オブジェクト取得</td>
+<td>UI層で盤面描画</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="%E5%85%B1%E9%80%9A%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%95%E3%82%A7%E3%83%BC%E3%82%B9">共通インターフェース</h2>
+<h3 id="gameengine-%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%95%E3%82%A7%E3%83%BC%E3%82%B9%E7%B6%99%E6%89%BF%E4%BB%95%E6%A7%98">GameEngine インターフェース（継承仕様）</h3>
+<p>すべてのゲーム（Othello/Chess/Shogi/Backgammon）は <code>GameEngine</code> インターフェースを実装する必要があります。</p>
+<p><strong>実装例（オセロ）:</strong></p>
+<pre class="hljs"><code><div><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">OthelloEngine</span> <span class="hljs-keyword">implements</span> <span class="hljs-title">GameEngine</span> </span>{
+  late OthelloBoard _board;
+  PlayerColor _currentPlayer = PlayerColor.black;
+  <span class="hljs-built_in">bool</span> _gameOver = <span class="hljs-keyword">false</span>;
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> initialize() {
+    _board = OthelloBoard();
+    _currentPlayer = PlayerColor.black;
+    _setupInitialBoard();
+  }
+  
+  <span class="hljs-comment">// ... その他メソッドの実装</span>
+}
+</div></code></pre>
+<p><strong>ゲーム追加時の実装手順:</strong></p>
+<ol>
+<li><code>games/xxx/engine.dart</code> に <code>XxxEngine</code> クラスを作成</li>
+<li><code>GameEngine</code> を <code>implements</code> で継承</li>
+<li>7つ全メソッドを <code>@override</code> で実装</li>
+<li>グローバル状態管理と連携</li>
+</ol>
+<hr>
+<h2 id="%E3%82%B2%E3%83%BC%E3%83%A0%E3%83%AD%E3%82%B8%E3%83%83%E3%82%AF%E5%B1%A4">ゲームロジック層</h2>
+<h3 id="gamesothelloenginedart">games/othello/engine.dart</h3>
+<p><strong>ファイル:</strong> <a href="lib/games/othello/engine.dart">lib/games/othello/engine.dart</a></p>
+<pre class="hljs"><code><div><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">OthelloEngine</span> <span class="hljs-keyword">implements</span> <span class="hljs-title">GameEngine</span> </span>{
+  late OthelloBoard _board;
+  PlayerColor _currentPlayer = PlayerColor.black;
+  <span class="hljs-built_in">bool</span> _gameOver = <span class="hljs-keyword">false</span>;
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> initialize() {
+    _board = OthelloBoard();
+    _currentPlayer = PlayerColor.black;
+    _gameOver = <span class="hljs-keyword">false</span>;
+    _setupInitialBoard();
+  }
+
+  <span class="hljs-keyword">void</span> _setupInitialBoard() {
+    <span class="hljs-comment">// 初期配置（8x8盤面の中央4マスに駒配置）</span>
+    <span class="hljs-comment">//   3 4 5 6</span>
+    <span class="hljs-comment">// 3 □ ● □ ○</span>
+    <span class="hljs-comment">// 4 ○ ■ ■ □</span>
+    <span class="hljs-comment">// ...</span>
+    _board.cells[<span class="hljs-number">3</span>][<span class="hljs-number">3</span>] = Piece(<span class="hljs-string">'disc'</span>, PlayerColor.black);
+    _board.cells[<span class="hljs-number">3</span>][<span class="hljs-number">4</span>] = Piece(<span class="hljs-string">'disc'</span>, PlayerColor.white);
+    _board.cells[<span class="hljs-number">4</span>][<span class="hljs-number">3</span>] = Piece(<span class="hljs-string">'disc'</span>, PlayerColor.white);
+    _board.cells[<span class="hljs-number">4</span>][<span class="hljs-number">4</span>] = Piece(<span class="hljs-string">'disc'</span>, PlayerColor.black);
+  }
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-built_in">List</span>&lt;Move&gt; getValidMoves() {
+    <span class="hljs-comment">// これから実装：盤面から合法手を計算</span>
+    <span class="hljs-keyword">return</span> [];
+  }
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> makeMove(Move move) {
+    <span class="hljs-comment">// 駒を移動先へ配置</span>
+    _board.cells[move.toX][move.toY] = Piece(<span class="hljs-string">'disc'</span>, _currentPlayer);
+    <span class="hljs-comment">// ターン切り替え（黒→白 or 白→黒）</span>
+    _currentPlayer = _currentPlayer == PlayerColor.black 
+                     ? PlayerColor.white 
+                     : PlayerColor.black;
+  }
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-built_in">bool</span> isGameOver() =&gt; _gameOver;
+
+  <span class="hljs-meta">@override</span>
+  PlayerColor getCurrentPlayer() =&gt; _currentPlayer;
+
+  <span class="hljs-meta">@override</span>
+  GameResult getResult() =&gt; GameResult();
+
+  <span class="hljs-meta">@override</span>
+  Board getBoard() =&gt; _board;
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">OthelloBoard</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">Board</span> </span>{
+  OthelloBoard() {
+    <span class="hljs-comment">// 8x8盤面を null で初期化</span>
+    cells = <span class="hljs-built_in">List</span>.generate(<span class="hljs-number">8</span>, (_) =&gt; <span class="hljs-built_in">List</span>.filled(<span class="hljs-number">8</span>, <span class="hljs-keyword">null</span>));
+  }
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-built_in">int</span> <span class="hljs-keyword">get</span> size =&gt; <span class="hljs-number">8</span>;
+}
+</div></code></pre>
+<p><strong>クラス責務:</strong></p>
+<table>
+<thead>
+<tr>
+<th>クラス</th>
+<th>役割</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OthelloEngine</code></td>
+<td>オセロゲームロジック・ルール管理</td>
+</tr>
+<tr>
+<td><code>OthelloBoard</code></td>
+<td>8x8盤面データ管理</td>
+</tr>
+</tbody>
+</table>
+<p><strong>主要メソッド:</strong></p>
+<ul>
+<li><code>initialize()</code> - ゲーム開始時に呼び出し、盤面を初期化</li>
+<li><code>_setupInitialBoard()</code> - 初期駒配置を実行（中央4マス）</li>
+<li><code>makeMove(Move move)</code> - 渡された座標に駒を配置、ターン切り替え</li>
+<li><code>getCurrentPlayer()</code> - 現在のターンプレイヤーを返す</li>
+</ul>
+<p><strong>今後実装予定:</strong></p>
+<ul>
+<li><code>getValidMoves()</code> - フリップ判定ロジック追加</li>
+<li><code>isGameOver()</code> - ゲーム終了判定</li>
+<li>ターンスキップ判定</li>
+<li>石数計数ロジック</li>
+</ul>
+<hr>
+<h3 id="gamesothellocpudart">games/othello/cpu.dart</h3>
+<p><strong>ファイル:</strong> <a href="lib/games/othello/cpu.dart">lib/games/othello/cpu.dart</a></p>
+<pre class="hljs"><code><div><span class="hljs-keyword">abstract</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">OthelloCPU</span> </span>{
+  Move selectMove(Board board, <span class="hljs-built_in">List</span>&lt;Move&gt; validMoves, CpuLevel level);
+}
+
+<span class="hljs-comment">/// <span class="markdown">Easy: ランダムに合法手を選択</span></span>
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">EasyOthelloCPU</span> <span class="hljs-keyword">implements</span> <span class="hljs-title">OthelloCPU</span> </span>{
+  <span class="hljs-keyword">final</span> Random _random = Random();
+
+  <span class="hljs-meta">@override</span>
+  Move selectMove(Board board, <span class="hljs-built_in">List</span>&lt;Move&gt; validMoves, CpuLevel level) {
+    <span class="hljs-keyword">if</span> (validMoves.isEmpty) {
+      <span class="hljs-keyword">return</span> Move(fromX: <span class="hljs-number">0</span>, fromY: <span class="hljs-number">0</span>, toX: <span class="hljs-number">0</span>, toY: <span class="hljs-number">0</span>);
+    }
+    <span class="hljs-keyword">return</span> validMoves[_random.nextInt(validMoves.length)];
+  }
+}
+
+<span class="hljs-comment">/// <span class="markdown">Normal: 評価関数ベース（最良手を選択）</span></span>
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">NormalOthelloCPU</span> <span class="hljs-keyword">implements</span> <span class="hljs-title">OthelloCPU</span> </span>{
+  <span class="hljs-meta">@override</span>
+  Move selectMove(Board board, <span class="hljs-built_in">List</span>&lt;Move&gt; validMoves, CpuLevel level) {
+    <span class="hljs-keyword">if</span> (validMoves.isEmpty) {
+      <span class="hljs-keyword">return</span> Move(fromX: <span class="hljs-number">0</span>, fromY: <span class="hljs-number">0</span>, toX: <span class="hljs-number">0</span>, toY: <span class="hljs-number">0</span>);
+    }
+    <span class="hljs-comment">// これから実装：盤面評価、最高スコア手を返す</span>
+    <span class="hljs-keyword">return</span> validMoves[<span class="hljs-number">0</span>];
+  }
+}
+
+<span class="hljs-comment">/// <span class="markdown">Hard: Minimax + Alpha-Beta剪定</span></span>
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">HardOthelloCPU</span> <span class="hljs-keyword">implements</span> <span class="hljs-title">OthelloCPU</span> </span>{
+  <span class="hljs-meta">@override</span>
+  Move selectMove(Board board, <span class="hljs-built_in">List</span>&lt;Move&gt; validMoves, CpuLevel level) {
+    <span class="hljs-keyword">if</span> (validMoves.isEmpty) {
+      <span class="hljs-keyword">return</span> Move(fromX: <span class="hljs-number">0</span>, fromY: <span class="hljs-number">0</span>, toX: <span class="hljs-number">0</span>, toY: <span class="hljs-number">0</span>);
+    }
+    <span class="hljs-comment">// これから実装：minimax探索</span>
+    <span class="hljs-keyword">return</span> validMoves[<span class="hljs-number">0</span>];
+  }
+}
+</div></code></pre>
+<p><strong>クラス責務:</strong></p>
+<table>
+<thead>
+<tr>
+<th>クラス</th>
+<th>CPU強さ</th>
+<th>アルゴリズム</th>
+<th>特徴</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EasyOthelloCPU</code></td>
+<td>Easy</td>
+<td>ランダム選択</td>
+<td>最も弱い、計算量少</td>
+</tr>
+<tr>
+<td><code>NormalOthelloCPU</code></td>
+<td>Normal</td>
+<td>評価関数</td>
+<td>中程度の強さ</td>
+</tr>
+<tr>
+<td><code>HardOthelloCPU</code></td>
+<td>Hard</td>
+<td>Minimax+剪定</td>
+<td>最も強い、計算量多</td>
+</tr>
+</tbody>
+</table>
+<p><strong>メソッド:</strong></p>
+<ul>
+<li><code>selectMove(Board, List&lt;Move&gt;, CpuLevel)</code> - 与えられた合法手から最適な一手を選択・返す</li>
+</ul>
+<p><strong>使用フロー（今後実装）:</strong></p>
+<pre class="hljs"><code><div>OthelloController（UI層）
+  → CPU turn判定
+  → EasyOthelloCPU/NormalOthelloCPU/HardOthelloCPU
+  → selectMove()呼び出し
+  → Move返却
+  → engine.makeMove(move)で盤面更新
+  → UI更新
+</div></code></pre>
+<hr>
+<h3 id="gamesothellocontrollerdart">games/othello/controller.dart</h3>
+<p><strong>ファイル:</strong> <a href="lib/games/othello/controller.dart">lib/games/othello/controller.dart</a></p>
+<pre class="hljs"><code><div><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">OthelloController</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">return</span> Scaffold(
+      appBar: AppBar(title: Text(<span class="hljs-string">'オセロ'</span>)),
+      body: Center(child: Text(<span class="hljs-string">'オセロ画面（今後実装）'</span>)),
+    );
+  }
+}
+</div></code></pre>
+<p><strong>責務:</strong></p>
+<ul>
+<li>オセロゲーム画面UIの構築・管理</li>
+<li>ユーザーインタラクション処理（タップ・UI操作）</li>
+<li>GameState・OthelloEngine・OthelloCPUの連携</li>
+</ul>
+<p><strong>今後実装内容:</strong></p>
+<ul>
+<li>盤面描画（GridView）</li>
+<li>タッチ検出・駒選択</li>
+<li>ターン表示</li>
+<li>CPU処理の呼び出し</li>
+<li>ゲーム終了画面</li>
+</ul>
+<hr>
+<h2 id="%E7%8A%B6%E6%85%8B%E7%AE%A1%E7%90%86">状態管理</h2>
+<h3 id="stategamestatedart">state/game_state.dart</h3>
+<p><strong>ファイル:</strong> <a href="lib/state/game_state.dart">lib/state/game_state.dart</a></p>
+<pre class="hljs"><code><div><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">GameState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">ChangeNotifier</span> </span>{
+  Board? board;
+  PlayerColor currentTurn = PlayerColor.black;
+  <span class="hljs-built_in">List</span>&lt;Move&gt; history = [];
+  <span class="hljs-built_in">bool</span> gameOver = <span class="hljs-keyword">false</span>;
+
+  <span class="hljs-keyword">void</span> setBoard(Board b) {
+    board = b;
+    notifyListeners();
+  }
+
+  <span class="hljs-keyword">void</span> makeMove(Move move) {
+    history.add(move);
+    notifyListeners();
+  }
+
+  <span class="hljs-keyword">void</span> undo() {
+    <span class="hljs-keyword">if</span> (history.isNotEmpty) {
+      history.removeLast();
+      notifyListeners();
+    }
+  }
+}
+</div></code></pre>
+<p><strong>責務:</strong></p>
+<ul>
+<li>ゲーム進行状態の一元管理</li>
+<li>UI の自動再構築トリガー（ChangeNotifier）</li>
+</ul>
+<p><strong>プロパティ:</strong></p>
+<table>
+<thead>
+<tr>
+<th>プロパティ</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>board</code></td>
+<td>Board?</td>
+<td>現在の盤面オブジェクト</td>
+</tr>
+<tr>
+<td><code>currentTurn</code></td>
+<td>PlayerColor</td>
+<td>現在のターンプレイヤー</td>
+</tr>
+<tr>
+<td><code>history</code></td>
+<td>List&lt;Move&gt;</td>
+<td>移動履歴（Undo用）</td>
+</tr>
+<tr>
+<td><code>gameOver</code></td>
+<td>bool</td>
+<td>ゲーム終了フラグ</td>
+</tr>
+</tbody>
+</table>
+<p><strong>メソッド:</strong></p>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+<th>使用箇所</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setBoard(Board b)</code></td>
+<td>盤面をセット・リスナー通知</td>
+<td>GameEngine初期化後</td>
+</tr>
+<tr>
+<td><code>makeMove(Move move)</code></td>
+<td>移動を履歴に追加・リスナー通知</td>
+<td>プレイヤー手/CPU手後</td>
+</tr>
+<tr>
+<td><code>undo()</code></td>
+<td>最後の移動を取消・リスナー通知</td>
+<td>Undoボタン押下時</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Future: Provider/Riverpod 統合</strong></p>
+<pre class="hljs"><code><div><span class="hljs-comment">// (参考) Provider統合後の使用</span>
+<span class="hljs-keyword">final</span> gameStateProvider = ChangeNotifierProvider((ref) =&gt; GameState());
+
+<span class="hljs-comment">// UI層での利用</span>
+Consumer(
+  builder: (context, ref, child) {
+    <span class="hljs-keyword">final</span> gameState = ref.watch(gameStateProvider);
+    <span class="hljs-keyword">return</span> buildBoardUI(gameState.board);
+  },
+)
+</div></code></pre>
+<hr>
+<h3 id="statesettingsdart">state/settings.dart</h3>
+<p><strong>ファイル:</strong> <a href="lib/state/settings.dart">lib/state/settings.dart</a></p>
+<pre class="hljs"><code><div><span class="hljs-keyword">enum</span> CpuLevel { easy, normal, hard }
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Settings</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">ChangeNotifier</span> </span>{
+  CpuLevel cpuLevel = CpuLevel.easy;
+  
+  <span class="hljs-keyword">void</span> setCpuLevel(CpuLevel level) {
+    cpuLevel = level;
+    notifyListeners();
+  }
+}
+</div></code></pre>
+<p><strong>責務:</strong></p>
+<ul>
+<li>アプリケーション全体設定の管理</li>
+<li>CPU難易度選択</li>
+</ul>
+<p><strong>プロパティ:</strong></p>
+<table>
+<thead>
+<tr>
+<th>プロパティ</th>
+<th>型</th>
+<th>説明</th>
+<th>デフォルト</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cpuLevel</code></td>
+<td>CpuLevel</td>
+<td>CPU戦時の難易度</td>
+<td>easy</td>
+</tr>
+</tbody>
+</table>
+<p><strong>枚挙型 CpuLevel:</strong></p>
+<ul>
+<li><code>easy</code> - ランダム選択（初心者向け）</li>
+<li><code>normal</code> - 評価関数ベース（通常）</li>
+<li><code>hard</code> - Minimax+剪定（上級者向け）</li>
+</ul>
+<p><strong>メソッド:</strong></p>
+<ul>
+<li><code>setCpuLevel(CpuLevel level)</code> - CPU難易度を変更・リスナー通知</li>
+</ul>
+<p><strong>今後実装予定:</strong></p>
+<ul>
+<li>音量設定</li>
+<li>言語選択</li>
+<li>プレイヤー名設定</li>
+<li>ダークモード切り替え</li>
+</ul>
+<hr>
+<h2 id="ui%E5%B1%A4">UI層</h2>
+<h3 id="maindart">main.dart</h3>
+<p><strong>ファイル:</strong> <a href="lib/main.dart">lib/main.dart</a></p>
+<h4 id="main-%E9%96%A2%E6%95%B0">main() 関数</h4>
+<pre class="hljs"><code><div><span class="hljs-keyword">void</span> main() {
+  runApp(BoardGameApp());
+}
+</div></code></pre>
+<p><strong>責務:</strong> アプリケーション起動エントリーポイント</p>
+<hr>
+<h4 id="boardgameapp-%E3%82%AF%E3%83%A9%E3%82%B9">BoardGameApp クラス</h4>
+<pre class="hljs"><code><div><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BoardGameApp</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">return</span> MaterialApp(
+      title: <span class="hljs-string">'子供向けボードゲーム'</span>,
+      theme: appTheme,
+      home: HomeScreen(),
+    );
+  }
+}
+</div></code></pre>
+<p><strong>責務:</strong></p>
+<ul>
+<li>アプリケーション全体のルーティング・設定管理</li>
+<li>テーマ統一</li>
+</ul>
+<p><strong>プロパティ:</strong></p>
+<ul>
+<li><code>title: '子供向けボードゲーム'</code> - タスクバー表示名</li>
+<li><code>theme: appTheme</code> - core/theme.dart で定義のデザイン</li>
+<li><code>home: HomeScreen()</code> - 起動時の最初の画面</li>
+</ul>
+<hr>
+<h4 id="homescreen-%E3%82%AF%E3%83%A9%E3%82%B9">HomeScreen クラス</h4>
+<pre class="hljs"><code><div><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">HomeScreen</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">return</span> Scaffold(
+      appBar: AppBar(title: Text(<span class="hljs-string">'ゲーム選択'</span>)),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ElevatedButton(
+              child: Text(<span class="hljs-string">'オセロ'</span>),
+              onPressed: () =&gt; Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) =&gt; OthelloController()),
+              ),
+            ),
+            ElevatedButton(
+              child: Text(<span class="hljs-string">'チェス'</span>),
+              onPressed: () =&gt; Navigator.push(...),
+            ),
+            ElevatedButton(
+              child: Text(<span class="hljs-string">'将棋'</span>),
+              onPressed: () =&gt; Navigator.push(...),
+            ),
+            ElevatedButton(
+              child: Text(<span class="hljs-string">'バックギャモン'</span>),
+              onPressed: () =&gt; Navigator.push(...),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+</div></code></pre>
+<p><strong>責務:</strong></p>
+<ul>
+<li>ゲーム選択画面表示</li>
+<li>各ゲームへのナビゲーション</li>
+</ul>
+<p><strong>UI要素:</strong></p>
+<table>
+<thead>
+<tr>
+<th>要素</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AppBar</code></td>
+<td>ヘッダー（タイトル：&quot;ゲーム選択&quot;）</td>
+</tr>
+<tr>
+<td><code>Column</code></td>
+<td>ボタン配列（縦方向）</td>
+</tr>
+<tr>
+<td><code>ElevatedButton</code></td>
+<td>ゲーム選択ボタン（4個）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ナビゲーション仕様:</strong></p>
+<ul>
+<li>各ボタン押下時 <code>Navigator.push()</code> で新しいRoute（ゲーム画面）をスタックに追加</li>
+<li>戻るボタンで自動的に HomeScreen に戻る</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>ボタン</th>
+<th>遷移先</th>
+<th>パス</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>オセロ</td>
+<td>OthelloController</td>
+<td>games/othello/controller.dart</td>
+</tr>
+<tr>
+<td>チェス</td>
+<td>ChessController</td>
+<td>games/chess/controller.dart</td>
+</tr>
+<tr>
+<td>将棋</td>
+<td>ShogiController</td>
+<td>games/shogi/controller.dart</td>
+</tr>
+<tr>
+<td>バックギャモン</td>
+<td>BackgammonController</td>
+<td>games/backgammon/controller.dart</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="corethemedart">core/theme.dart</h3>
+<p><strong>ファイル:</strong> <a href="lib/core/theme.dart">lib/core/theme.dart</a></p>
+<pre class="hljs"><code><div><span class="hljs-keyword">final</span> ThemeData appTheme = ThemeData(
+  primarySwatch: Colors.blue,
+  textTheme: TextTheme(
+    bodyLarge: TextStyle(fontSize: <span class="hljs-number">24</span>),
+    bodyMedium: TextStyle(fontSize: <span class="hljs-number">20</span>),
+    bodySmall: TextStyle(fontSize: <span class="hljs-number">16</span>),
+  ),
+  elevatedButtonTheme: ElevatedButtonThemeData(
+    style: ButtonStyle(
+      minimumSize: MaterialStateProperty.all(Size(<span class="hljs-number">200</span>, <span class="hljs-number">60</span>)),
+      textStyle: MaterialStateProperty.all(TextStyle(fontSize: <span class="hljs-number">24</span>)),
+    ),
+  ),
+);
+</div></code></pre>
+<p><strong>責務:</strong></p>
+<ul>
+<li>アプリ全体のビジュアルスタイル定義</li>
+<li>子供向けの大きめ・シンプルなUIを統一</li>
+</ul>
+<p><strong>スタイル設定:</strong></p>
+<table>
+<thead>
+<tr>
+<th>設定項目</th>
+<th>値</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>primarySwatch</code></td>
+<td>Colors.blue</td>
+<td>主色（ブルー系）</td>
+</tr>
+<tr>
+<td><code>TextStyle.bodyLarge</code></td>
+<td>fontSize: 24</td>
+<td>見出し・大型テキスト</td>
+</tr>
+<tr>
+<td><code>TextStyle.bodyMedium</code></td>
+<td>fontSize: 20</td>
+<td>標準テキスト</td>
+</tr>
+<tr>
+<td><code>TextStyle.bodySmall</code></td>
+<td>fontSize: 16</td>
+<td>補足テキスト</td>
+</tr>
+<tr>
+<td><code>ElevatedButton.minimumSize</code></td>
+<td>Size(200, 60)</td>
+<td>ボタン最小サイズ（タップしやすく）</td>
+</tr>
+<tr>
+<td><code>ElevatedButton.textStyle</code></td>
+<td>fontSize: 24</td>
+<td>ボタンテキストサイズ</td>
+</tr>
+</tbody>
+</table>
+<p><strong>使用:</strong></p>
+<ul>
+<li><code>main.dart</code> の <code>MaterialApp.theme = appTheme</code> で全ウィジェットに適用</li>
+</ul>
+<hr>
+<h3 id="coreresponsivedart">core/responsive.dart</h3>
+<p><strong>ファイル:</strong> <a href="lib/core/responsive.dart">lib/core/responsive.dart</a></p>
+<pre class="hljs"><code><div><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Responsive</span> </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-built_in">double</span> getBoardSize(BuildContext context) {
+    <span class="hljs-keyword">final</span> size = MediaQuery.of(context).size;
+    <span class="hljs-keyword">return</span> size.width &lt; size.height ? size.width * <span class="hljs-number">0.95</span> : size.height * <span class="hljs-number">0.95</span>;
+  }
+}
+</div></code></pre>
+<p><strong>責務:</strong></p>
+<ul>
+<li>画面サイズに応じた盤面サイズ計算</li>
+<li>レスポンシブ対応</li>
+</ul>
+<p><strong>メソッド:</strong></p>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>パラメータ</th>
+<th>戻り値</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getBoardSize()</code></td>
+<td>BuildContext</td>
+<td>double</td>
+<td>端末に応じた最適な盤面サイズ（95%を目安）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ロジック:</strong></p>
+<pre class="hljs"><code><div>端末の幅 &lt; 高さ → 幅 × 0.95 (縦向き)
+端末の幅 ≥ 高さ → 高さ × 0.95 (横向き)
+</div></code></pre>
+<p><strong>使用例（将来実装）:</strong></p>
+<pre class="hljs"><code><div><span class="hljs-built_in">double</span> boardSize = Responsive.getBoardSize(context);
+<span class="hljs-keyword">return</span> SizedBox(
+  width: boardSize,
+  height: boardSize,
+  child: GridView.builder(...), <span class="hljs-comment">// 盤面描画</span>
+);
+</div></code></pre>
+<hr>
+<h2 id="%E4%BB%8A%E5%BE%8C%E3%81%AE%E5%AE%9F%E8%A3%85%E4%BA%88%E5%AE%9A">今後の実装予定</h2>
+<h3 id="phase-1-%E3%82%AA%E3%82%BB%E3%83%AD%E5%AE%8C%E5%85%A8%E5%AE%9F%E8%A3%85">Phase 1: オセロ完全実装</h3>
+<ul>
+<li><input type="checkbox" id="checkbox0"><label for="checkbox0"></label><code>getValidMoves()</code> にフリップ判定ロジック追加</li>
+<li><input type="checkbox" id="checkbox1"><label for="checkbox1"></label><code>games/othello/widgets.dart</code> に盤面UI部品</li>
+<li><input type="checkbox" id="checkbox2"><label for="checkbox2">ゲーム終了判定実装</label></li>
+<li><input type="checkbox" id="checkbox3"><label for="checkbox3">CPU思考エンジン実装（Easy → Normal → Hard の順）</label></li>
+<li><input type="checkbox" id="checkbox4"><label for="checkbox4">Undo機能統合</label></li>
+</ul>
+<h3 id="phase-2-%E3%83%81%E3%82%A7%E3%82%B9%E5%AE%9F%E8%A3%85">Phase 2: チェス実装</h3>
+<ul>
+<li><input type="checkbox" id="checkbox5"><label for="checkbox5">games/chess/engine.dart → ChessEngine 実装</label></li>
+<li><input type="checkbox" id="checkbox6"><label for="checkbox6">各駒の移動ルール実装</label></li>
+<li><input type="checkbox" id="checkbox7"><label for="checkbox7">チェック・チェックメイト判定</label></li>
+<li><input type="checkbox" id="checkbox8"><label for="checkbox8">games/chess/cpu.dart → CPU思考エンジン実装</label></li>
+<li><input type="checkbox" id="checkbox9"><label for="checkbox9">games/chess/widgets.dart → UI部品</label></li>
+</ul>
+<h3 id="phase-3-%E5%B0%86%E6%A3%8B%E5%AE%9F%E8%A3%85">Phase 3: 将棋実装</h3>
+<ul>
+<li><input type="checkbox" id="checkbox10"><label for="checkbox10">games/shogi/engine.dart → ShogiEngine 実装</label></li>
+<li><input type="checkbox" id="checkbox11"><label for="checkbox11">持ち駒管理、成り判定</label></li>
+<li><input type="checkbox" id="checkbox12"><label for="checkbox12">games/shogi/cpu.dart</label></li>
+<li><input type="checkbox" id="checkbox13"><label for="checkbox13">games/shogi/widgets.dart</label></li>
+</ul>
+<h3 id="phase-4-%E3%83%90%E3%83%83%E3%82%AF%E3%82%AE%E3%83%A3%E3%83%A2%E3%83%B3%E5%AE%9F%E8%A3%85">Phase 4: バックギャモン実装</h3>
+<ul>
+<li><input type="checkbox" id="checkbox14"><label for="checkbox14">games/backgammon/engine.dart</label></li>
+<li><input type="checkbox" id="checkbox15"><label for="checkbox15">サイコロ処理</label></li>
+<li><input type="checkbox" id="checkbox16"><label for="checkbox16">games/backgammon/cpu.dart</label></li>
+<li><input type="checkbox" id="checkbox17"><label for="checkbox17">games/backgammon/widgets.dart</label></li>
+</ul>
+<h3 id="phase-5-%E6%A9%9F%E8%83%BD%E5%BC%B7%E5%8C%96">Phase 5: 機能強化</h3>
+<ul>
+<li><input type="checkbox" id="checkbox18"><label for="checkbox18">Provider / Riverpod 導入・状態管理統合</label></li>
+<li><input type="checkbox" id="checkbox19"><label for="checkbox19">オンライン対戦対応（WebSocket/Firebase）</label></li>
+<li><input type="checkbox" id="checkbox20"><label for="checkbox20">AI強化（強化学習等）</label></li>
+<li><input type="checkbox" id="checkbox21"><label for="checkbox21">複雑な盤面導出対応</label></li>
+</ul>
+<h3 id="phase-6-%E3%83%9D%E3%83%BC%E3%83%A9%E3%83%B3%E3%83%89%E5%AF%BE%E5%BF%9C">Phase 6: ポーランド対応</h3>
+<ul>
+<li><input type="checkbox" id="checkbox22"><label for="checkbox22">多言語対応 (i18n)</label></li>
+<li><input type="checkbox" id="checkbox23"><label for="checkbox23">ダークモード</label></li>
+<li><input type="checkbox" id="checkbox24"><label for="checkbox24">アクセシビリティ対応（音声ガイド等）</label></li>
+</ul>
+<hr>
+<h2 id="%E3%81%BE%E3%81%A8%E3%82%81">まとめ</h2>
+<p>このアーキテクチャにより以下が実現されます：</p>
+<p>✅ <strong>Clean Architecture</strong> - UI・ロジック・データが明確に分離<br>
+✅ <strong>ゲーム追加容易化</strong> - <code>GameEngine</code> インターフェース継承で簡単追加<br>
+✅ <strong>レスポンシブ設計</strong> - 全画面サイズで対応<br>
+✅ <strong>子供向けUI</strong> - 大きめボタン・シンプル設計<br>
+✅ <strong>CPU拡張性</strong> - 難易度別アルゴリズム対応<br>
+✅ <strong>状態管理</strong> - ChangeNotifier でUI自動更新<br>
+✅ <strong>将来拡張性</strong> - オンライン対応・AI強化に対応可能</p>
+<p>このドキュメントは開発フェーズごとに更新される予定です。</p>
+
+</body>
+</html>
